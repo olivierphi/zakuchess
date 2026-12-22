@@ -1,0 +1,2 @@
+ - The "Fibberish" font was created by Nathan Scott, downloaded from there:
+    > https://caffinate.itch.io/fibberish

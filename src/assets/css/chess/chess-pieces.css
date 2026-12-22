@@ -1,0 +1,199 @@
+.chess-piece {
+  --color-highlight: #ffff00;
+  --color-highlight-dim: #ffff0090;
+
+  position: relative;
+  aspect-ratio: 1 / 1;
+  /*image-rendering: pixelated;*/
+
+  button& {
+    cursor: pointer;
+  }
+
+  &[data-selected="1"] {
+    filter: drop-shadow(1px 1px 0 var(--color-highlight))
+      drop-shadow(-1px 1px 0 var(--color-highlight)) drop-shadow(1px -1px 0 var(--color-highlight))
+      drop-shadow(-1px -1px 0 var(--color-highlight));
+  }
+
+  & > * {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .chess-marker {
+    z-index: 10;
+    width: 90%;
+    height: 40%;
+    left: 4%;
+    bottom: 5%;
+
+    border-radius: 50%;
+    border-width: 2px;
+    background-color: var(--marker-background-color);
+    border-color: var(--marker-border-color);
+
+    &[data-faction="humans"] {
+      --marker-border-color: #065f46;
+      --marker-background-color: #065f4666;
+    }
+    &[data-faction="undead"] {
+      --marker-border-color: #3730a3;
+      --marker-background-color: #3730a366;
+    }
+    /*&[data-can-move] { }*/
+  } /* end .chess-marker */
+
+  .chess-marker-can-move {
+    z-index: 5;
+    width: 96%;
+    height: 46%;
+    left: 1%;
+    bottom: 2%;
+
+    border-radius: 50%;
+    border-width: 2px;
+    border-color: var(--color-highlight-dim);
+  }
+
+  .chess-symbol {
+    z-index: 10;
+    width: 1.75rem;
+    aspect-ratio: 1 / 1;
+    top: 0;
+
+    opacity: 0.9;
+
+    background-image: var(--symbol-background-image);
+    background-size: cover;
+    background-repeat: no-repeat;
+
+    filter: drop-shadow(1px 1px 0 var(--drop-shadow-color))
+      drop-shadow(-1px 1px 0 var(--drop-shadow-color))
+      drop-shadow(1px -1px 0 var(--drop-shadow-color))
+      drop-shadow(-1px -1px 0 var(--drop-shadow-color));
+
+    /* Positioning */
+    .chess-board.direction-1-to-8 &[data-player-side="w"],
+    .chess-board.direction-8-to-1 &[data-player-side="b"] {
+      left: 0;
+      transform: scaleX(-1);
+    }
+
+    .chess-board.direction-1-to-8 &[data-player-side="b"],
+    .chess-board.direction-8-to-1 &[data-player-side="w"] {
+      right: 0;
+    }
+
+    /* Glow effect */
+    &[data-faction="humans"] {
+      --drop-shadow-color: #065f46bf;
+    }
+    &[data-faction="undead"] {
+      --drop-shadow-color: #a855f7bf;
+    }
+
+    /* Chess symbol */
+    &[data-symbol="P"] {
+      --symbol-background-image: url("../../external/img/chess/symbols/w-pawn.svg");
+    }
+    &[data-symbol="N"] {
+      --symbol-background-image: url("../../external/img/chess/symbols/w-knight.svg");
+    }
+    &[data-symbol="B"] {
+      --symbol-background-image: url("../../external/img/chess/symbols/w-bishop.svg");
+    }
+    &[data-symbol="R"] {
+      --symbol-background-image: url("../../external/img/chess/symbols/w-rook.svg");
+    }
+    &[data-symbol="Q"] {
+      --symbol-background-image: url("../../external/img/chess/symbols/w-queen.svg");
+    }
+    &[data-symbol="K"] {
+      --symbol-background-image: url("../../external/img/chess/symbols/w-king.svg");
+    }
+
+    &[data-symbol="p"] {
+      --symbol-background-image: url("../../external/img/chess/symbols/b-pawn.svg");
+    }
+    &[data-symbol="n"] {
+      --symbol-background-image: url("../../external/img/chess/symbols/b-knight.svg");
+    }
+    &[data-symbol="b"] {
+      --symbol-background-image: url("../../external/img/chess/symbols/b-bishop.svg");
+    }
+    &[data-symbol="r"] {
+      --symbol-background-image: url("../../external/img/chess/symbols/b-rook.svg");
+    }
+    &[data-symbol="q"] {
+      --symbol-background-image: url("../../external/img/chess/symbols/b-queen.svg");
+    }
+    &[data-symbol="k"] {
+      --symbol-background-image: url("../../external/img/chess/symbols/b-king.svg");
+    }
+  } /* end .chess-symbol */
+
+  .chess-character {
+    z-index: 20;
+    width: 90%;
+    top: 0.25rem;
+    aspect-ratio: 1 / 1;
+
+    background-image: var(--character-asset);
+    background-size: cover;
+    background-repeat: no-repeat;
+
+    .chess-board.direction-1-to-8 & {
+      &[data-player-side="b"] {
+        transform: scaleX(-1);
+      }
+    }
+    .chess-board.direction-8-to-1 & {
+      &[data-player-side="w"] {
+        transform: scaleX(-1);
+      }
+    }
+
+    &[data-faction="humans"] {
+      &[data-symbol="p"] {
+        --character-asset: url("../../external/img/chess/units/humans/pawn.png");
+      }
+      &[data-symbol="n"] {
+        --character-asset: url("../../external/img/chess/units/humans/knight.png");
+      }
+      &[data-symbol="b"] {
+        --character-asset: url("../../external/img/chess/units/humans/bishop.png");
+      }
+      &[data-symbol="r"] {
+        --character-asset: url("../../external/img/chess/units/humans/rook.png");
+      }
+      &[data-symbol="q"] {
+        --character-asset: url("../../external/img/chess/units/humans/queen.png");
+      }
+      &[data-symbol="k"] {
+        --character-asset: url("../../external/img/chess/units/humans/king.png");
+      }
+    }
+
+    &[data-faction="undead"] {
+      &[data-symbol="p"] {
+        --character-asset: url("../../external/img/chess/units/undead/pawn.png");
+      }
+      &[data-symbol="n"] {
+        --character-asset: url("../../external/img/chess/units/undead/knight.png");
+      }
+      &[data-symbol="b"] {
+        --character-asset: url("../../external/img/chess/units/undead/bishop.png");
+      }
+      &[data-symbol="r"] {
+        --character-asset: url("../../external/img/chess/units/undead/rook.png");
+      }
+      &[data-symbol="q"] {
+        --character-asset: url("../../external/img/chess/units/undead/queen.png");
+      }
+      &[data-symbol="k"] {
+        --character-asset: url("../../external/img/chess/units/undead/king.png");
+      }
+    }
+  } /* end .chess-character */
+} /* end .chess-piece */
