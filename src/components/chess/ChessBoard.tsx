@@ -13,7 +13,7 @@ import { AvailableTargets } from "./AvailableTargets.tsx";
 
 export const ChessBoard: FC = function () {
   const boardOrientation: BoardOrientation = "1-to-8"; //TODO
-  const { pieces } = useContext(ChessStateContext);
+  const { pieces } = useContext(ChessStateContext)!;
 
   return (
     <div className={`chess-board direction-${boardOrientation}`}>
@@ -23,7 +23,7 @@ export const ChessBoard: FC = function () {
       <div className="pieces-container">
         {pieces.map((piece) => {
           const pieceID = pieceIDFromPieceIDOrState(piece.state);
-          return <ChessPiece key={pieceID} piece={piece} />;
+          return <ChessPiece key={pieceID} piece={piece} data-piece-id={pieceID} />;
         })}
       </div>
       <div className="available-targets-container">

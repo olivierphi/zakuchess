@@ -12,6 +12,7 @@ import type {
   PieceState,
   PieceOnBoard,
   TeamMember,
+  Promotion,
 } from "./chess-logic.ts";
 
 export function fileAndRankFromSquare(square: Square): [ChessFile, ChessRank] {
@@ -45,6 +46,10 @@ export function teamMemberFromPieceID(
   return chessTeams[playerSide].find((teamMember) => teamMember.id === pieceID) ?? null;
 }
 
+export function pieceStateFromPieceID(pieceID: PieceID, promotion?: Promotion | null): PieceState {
+  return `${pieceID}:${promotion ?? ""}`;
+}
+
 export function playerSideFromPieceID(pieceID: PieceID | PieceState): PlayerSide {
   const firstLetter = pieceID.charAt(0);
   return firstLetter.toLowerCase() === firstLetter ? "b" : "w";
@@ -63,14 +68,17 @@ export function pieceSymbolFromPieceRole(pieceRole: PieceRole): PieceSymbol {
   return pieceRole.charAt(0).toLowerCase() as PieceSymbol;
 }
 
-const PIECE_IDS_WITHOUT_NUMBER: Readonly<PieceOnBoard[]> = ["Q", "q", "K", "k"] as const; //only queens and kings don't have a number
-
 export function pieceIDFromPieceIDOrState(pieceState: PieceState | PieceID): PieceID {
   // A PieceState is just PieceID + an optional promotion
-  const pieceOnBoard = pieceOnBoardPieceID(pieceState);
-  return (
-    PIECE_IDS_WITHOUT_NUMBER.includes(pieceOnBoard) ? pieceOnBoard : pieceState.slice(0, 2)
-  ) as PieceID;
+  if (isPieceState(pieceState)) {
+    //this is a PieceState
+    return pieceState.split(":")[0] as PieceID;
+  }
+  return pieceState as PieceID; // //this is already a PieceID
+}
+
+export function isPieceState(pieceState: PieceState | PieceID): pieceState is PieceState {
+  return pieceState.includes(":");
 }
 
 export function pieceShouldFaceLeft(

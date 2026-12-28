@@ -1,8 +1,37 @@
 ---
-import { ChessArena } from "../components/chess/ChessArena.tsx";
+/**
+ * The "daily challenge" page.
+ */
 import Layout from "../layouts/Layout.astro";
+
+import { DailyChallengeChessArena } from "../components/daily-challenge/DailyChallengeChessArena";
+import type { ChessTeams } from "../business-logic/chess/chess-logic.ts";
+
+const TEMPORARY_HARD_CODED_TEAMS: ChessTeams = {
+  w: [
+    { id: "P1", name: ["P1", "MacPawny"] },
+    { id: "P2", name: ["P2", "MacPawny"] },
+    { id: "P3", name: ["P3", "MacPawny"] },
+    { id: "P4", name: ["P4", "MacPawny"] },
+    { id: "P5", name: ["P5", "MacPawny"] },
+    { id: "N1", name: ["N1", "MacKnighty"] },
+    { id: "N2", name: ["N2", "MacKnighty"] },
+    { id: "R1", name: ["R1", "MacRookie"] },
+    { id: "Q", name: ["Q", "MacQueeny"] },
+    { id: "K", name: ["K", "MacKingy"] },
+  ],
+  b: [
+    { id: "p1" },
+    { id: "p2" },
+    { id: "n1" },
+    { id: "b1" },
+    { id: "r1" },
+    { id: "q" },
+    { id: "k" },
+  ],
+};
 ---
 
 <Layout>
-  <ChessArena client:load />
+  <DailyChallengeChessArena teams={TEMPORARY_HARD_CODED_TEAMS} client:load />
 </Layout>

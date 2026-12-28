@@ -1,6 +1,7 @@
-import { type FC, type HTMLAttributes, useContext } from "react";
+import { type FC, useContext } from "react";
 import { type GamePiece } from "../../business-logic/chess/chess-logic.ts";
 import {
+  ChessGameConfigContext,
   ChessStateContext,
   ChessStateDispatchContext,
 } from "../../react-contexts/chess-state-context.tsx";
@@ -16,8 +17,9 @@ type ChessPieceProps = {
 };
 
 export const ChessPiece: FC<ChessPieceProps> = ({ piece }) => {
-  const chessState = useContext(ChessStateContext);
+  const { selectedSquare, squaresWithPiecesThatCanMove } = useContext(ChessStateContext)!;
   const chessStateDispatch = useContext(ChessStateDispatchContext);
+  const { boardId, factions, teams } = useContext(ChessGameConfigContext)!;
 
   const square = piece.square;
   const playerSide = playerSideFromPieceID(piece.state);
@@ -25,12 +27,12 @@ export const ChessPiece: FC<ChessPieceProps> = ({ piece }) => {
   const pieceRole = pieceRoleFromPieceID(pieceID);
   const pieceSymbol = pieceSymbolFromPieceRole(pieceRole);
 
-  const teamMember = chessState.teams[playerSide].find((teamMember) => teamMember.id === pieceID);
+  const teamMember = teams[playerSide].find((teamMember) => teamMember.id === pieceID);
   if (!teamMember) {
     console.error("ChessPiece: Could not find team member for piece", piece);
     return null;
   }
-  const pieceFaction = teamMember.faction ?? chessState.factions[playerSide];
+  const pieceFaction = teamMember.faction ?? factions[playerSide];
 
   const markerElement = <div className="chess-marker" data-faction={pieceFaction} />;
   const symbolElement = (
@@ -53,29 +55,26 @@ export const ChessPiece: FC<ChessPieceProps> = ({ piece }) => {
     />
   );
 
-  const canMove = chessState.squaresWithPiecesThatCanMove.includes(square);
+  const canMove = squaresWithPiecesThatCanMove.includes(square);
 
-  const ChessPieceTag = canMove ? "button" : "div";
-  const tagId = `piece-${chessState.boardId}-${playerSide}-${pieceID}`;
+  const tagId = `piece-${boardId}-${playerSide}-${pieceID}`;
 
-  let additionalProps: HTMLAttributes<HTMLDivElement | HTMLButtonElement> & {
-    "data-selected"?: "1";
-  } = {};
-  if (canMove) {
-    additionalProps["onClick"] = () => {
-      chessStateDispatch({ type: "select", square });
-    };
-  }
-  if (chessState.selectedSquare === square) {
-    additionalProps["data-selected"] = "1";
-  }
-
+  // Ideally we would return either a `<button>` *or* or `<div>` depending on whether or not
+  // the piece can move, but the movement CSS transition won't be plated if we swap the type of
+  // the tag between 2 renderings :-/
   return (
-    <ChessPieceTag id={tagId} className="chess-piece" data-square={square} {...additionalProps}>
+    <button
+      id={tagId}
+      className="chess-piece"
+      data-square={square}
+      onClick={canMove ? () => chessStateDispatch({ type: "select", square }) : undefined}
+      disabled={!canMove}
+      data-selected={selectedSquare === square ? "1" : undefined}
+    >
       {markerElement}
       {canMove ? <div className="chess-marker-can-move" /> : null}
       {symbolElement}
       {characterElement}
-    </ChessPieceTag>
+    </button>
   );
 };

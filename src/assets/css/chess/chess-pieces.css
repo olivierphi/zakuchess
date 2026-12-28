@@ -5,9 +5,11 @@
   position: relative;
   aspect-ratio: 1 / 1;
   /*image-rendering: pixelated;*/
+  cursor: pointer;
 
-  button& {
-    cursor: pointer;
+  &[disabled] {
+    cursor: none;
+    pointer-events: none;
   }
 
   &[data-selected="1"] {

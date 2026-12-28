@@ -44,7 +44,7 @@ export type PieceID =
   // Same, "b" player side:
   | "n1" | "n2" | "b1" | "b2" | "r1" |  "r2" | "q" |  "k";
 export type Promotion = "q" | "r" | "b" | "n";
-export type PieceState = `${PieceID}${Promotion | ""}`;
+export type PieceState = `${PieceID}:${Promotion | ""}`;
 
 export type GameEndReason =
   | "checkmate"

@@ -1,8 +1,13 @@
 import { type FC, useContext } from "react";
-import { ChessStateContext } from "../../react-contexts/chess-state-context.tsx";
+import {
+  ChessStateContext,
+  ChessStateDispatchContext,
+} from "../../react-contexts/chess-state-context.tsx";
 
 export const AvailableTargets: FC = () => {
-  const { availableTargets } = useContext(ChessStateContext);
+  const { availableTargets, selectedSquare } = useContext(ChessStateContext)!;
+  const chessStateDispatch = useContext(ChessStateDispatchContext);
+
   if (!availableTargets || availableTargets.length === 0) {
     return null;
   }
@@ -12,9 +17,16 @@ export const AvailableTargets: FC = () => {
   return (
     <>
       {availableTargets.map((square) => (
-        <div key={square} data-square={square} data-can-move-here="1">
+        <button
+          key={square}
+          data-square={square}
+          data-can-move-here="1"
+          onClick={() => {
+            chessStateDispatch({ type: "move", from: selectedSquare!, to: square });
+          }}
+        >
           <div className="available-target-marker" />
-        </div>
+        </button>
       ))}
     </>
   );
