@@ -17,7 +17,8 @@ type ChessPieceProps = {
 };
 
 export const ChessPiece: FC<ChessPieceProps> = ({ piece }) => {
-  const { selectedSquare, squaresWithPiecesThatCanMove } = useContext(ChessStateContext)!;
+  const { selectedSquare, squaresWithPiecesThatCanMove, availableTargets } =
+    useContext(ChessStateContext)!;
   const chessStateDispatch = useContext(ChessStateDispatchContext);
   const { boardId, factions, teams } = useContext(ChessGameConfigContext)!;
 
@@ -56,6 +57,7 @@ export const ChessPiece: FC<ChessPieceProps> = ({ piece }) => {
   );
 
   const canMove = squaresWithPiecesThatCanMove.includes(square);
+  const isPotentialTarget = Boolean(availableTargets?.includes(square));
 
   const tagId = `piece-${boardId}-${playerSide}-${pieceID}`;
 
@@ -70,6 +72,7 @@ export const ChessPiece: FC<ChessPieceProps> = ({ piece }) => {
       onClick={canMove ? () => chessStateDispatch({ type: "select", square }) : undefined}
       disabled={!canMove}
       data-selected={selectedSquare === square ? "1" : undefined}
+      data-potential-target={isPotentialTarget ? "1" : undefined}
     >
       {markerElement}
       {canMove ? <div className="chess-marker-can-move" /> : null}

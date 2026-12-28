@@ -1,5 +1,6 @@
 .chess-piece {
   --color-highlight: #ffff00;
+  --color-target: #ff0000;
   --color-highlight-dim: #ffff0090;
 
   position: relative;
@@ -16,6 +17,11 @@
     filter: drop-shadow(1px 1px 0 var(--color-highlight))
       drop-shadow(-1px 1px 0 var(--color-highlight)) drop-shadow(1px -1px 0 var(--color-highlight))
       drop-shadow(-1px -1px 0 var(--color-highlight));
+  }
+
+  &[data-potential-target="1"] {
+    filter: drop-shadow(1px 1px 0 var(--color-target)) drop-shadow(-1px 1px 0 var(--color-target))
+      drop-shadow(1px -1px 0 var(--color-target)) drop-shadow(-1px -1px 0 var(--color-target));
   }
 
   & > * {
