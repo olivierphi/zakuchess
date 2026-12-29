@@ -17,11 +17,15 @@ export type ChessSquare = `${ChessFile}${ChessRank}`;
 export type FEN = string;
 
 export type PlayerSide = "w" | "b";
+// The 6 kinds of pieces in chess:
 export type PieceSymbol = "p" | "n" | "b" | "r" | "q" | "k";
 export type PieceName = "pawn" | "knight" | "bishop" | "rook" | "queen" | "king";
 
 // prettier-ignore
 export type PieceOnBoard =
+  // The same 6 kinds of pieces, but on the board
+  // this time - so they now have a colour. 
+  // Uppercase for "white" pieces, lowercase for "black" ones.
   // ----- "w" player side:
   | "P" | "N" | "B" | "R" | "Q" | "K"
   // ----- "b" player side:
@@ -43,8 +47,7 @@ export type PieceID =
   | "N1" | "N2" | "B1" | "B2" | "R1" |  "R2" | "Q" |  "K"
   // Same, "b" player side:
   | "n1" | "n2" | "b1" | "b2" | "r1" |  "r2" | "q" |  "k";
-export type Promotion = "q" | "r" | "b" | "n";
-export type PieceState = `${PieceID}:${Promotion | ""}`;
+export type Promotion = Exclude<PieceSymbol, "p" | "k">; //can't promote to Pawn or King
 
 export type GameEndReason =
   | "checkmate"
@@ -63,7 +66,7 @@ export type GameFactions = Record<PlayerSide, Faction>;
 
 export type Faction = "humans" | "undead"; // more to come?
 
-export type GamePiece = { square: ChessSquare; state: PieceState };
+export type GamePiece = { square: ChessSquare; pieceID: PieceID };
 
 export type PieceIDBySquare = Partial<Record<ChessSquare, PieceID>>;
 
@@ -73,7 +76,6 @@ export type UserPrefsBoardTexture = "ABSTRACT" | "PLAIN";
 export type TeamMember = {
   id: PieceID;
   name?: [string, string];
-  promotion?: Promotion;
   faction?: Faction; //only if this team mber has a different faction from its team's one
 };
 

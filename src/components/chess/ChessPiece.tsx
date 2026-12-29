@@ -6,7 +6,6 @@ import {
   ChessStateDispatchContext,
 } from "../../react-contexts/chess-state-context.tsx";
 import {
-  pieceIDFromPieceIDOrState,
   pieceRoleFromPieceID,
   pieceSymbolFromPieceRole,
   playerSideFromPieceID,
@@ -17,16 +16,17 @@ type ChessPieceProps = {
 };
 
 export const ChessPiece: FC<ChessPieceProps> = ({ piece }) => {
-  const { selectedSquare, squaresWithPiecesThatCanMove, availableTargets } =
+  const { selectedSquare, squaresWithPiecesThatCanMove, availableTargets, promotions } =
     useContext(ChessStateContext)!;
   const chessStateDispatch = useContext(ChessStateDispatchContext);
   const { boardId, factions, teams } = useContext(ChessGameConfigContext)!;
 
   const square = piece.square;
-  const playerSide = playerSideFromPieceID(piece.state);
-  const pieceID = pieceIDFromPieceIDOrState(piece.state);
+  const pieceID = piece.pieceID;
+  const playerSide = playerSideFromPieceID(pieceID);
   const pieceRole = pieceRoleFromPieceID(pieceID);
-  const pieceSymbol = pieceSymbolFromPieceRole(pieceRole);
+  const piecePromotion = promotions[pieceID];
+  const pieceSymbol = piecePromotion ?? pieceSymbolFromPieceRole(pieceRole);
 
   const teamMember = teams[playerSide].find((teamMember) => teamMember.id === pieceID);
   if (!teamMember) {
@@ -52,11 +52,11 @@ export const ChessPiece: FC<ChessPieceProps> = ({ piece }) => {
       data-faction={pieceFaction}
       // Just a temporary test to check that we can find the right
       // team member for each chess piece we display:
-      data-name={(teamMember.name ?? []).join(" ")}
     />
   );
 
   const canMove = squaresWithPiecesThatCanMove.includes(square);
+  const isDisabled = !canMove;
   const isPotentialTarget = Boolean(availableTargets?.includes(square));
 
   const tagId = `piece-${boardId}-${playerSide}-${pieceID}`;
@@ -70,7 +70,7 @@ export const ChessPiece: FC<ChessPieceProps> = ({ piece }) => {
       className="chess-piece"
       data-square={square}
       onClick={canMove ? () => chessStateDispatch({ type: "select", square }) : undefined}
-      disabled={!canMove}
+      disabled={isDisabled ? true : undefined}
       data-selected={selectedSquare === square ? "1" : undefined}
       data-potential-target={isPotentialTarget ? "1" : undefined}
     >

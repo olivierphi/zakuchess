@@ -3,15 +3,12 @@ import type {
   FEN,
   GameFactions,
   GamePiece,
+  PieceID,
   PieceIDBySquare,
+  Promotion,
   Square,
 } from "./chess-logic";
 import { Chess as ChessEngine, Move as ChessEngineMove } from "chess.js";
-import {
-  pieceIDFromPieceIDOrState,
-  pieceStateFromPieceID,
-  teamMemberFromPieceID,
-} from "./chess-utils.ts";
 
 export type ChessGameConfig = {
   // Parts of a game that don't vary throughout the game
@@ -24,6 +21,7 @@ export type ChessState = {
   // The rest *will* change during the game:
   fen: FEN;
   pieces: GamePiece[];
+  promotions: Partial<Record<PieceID, Promotion>>;
   pieceIDBySquare: PieceIDBySquare;
   squaresWithPiecesThatCanMove: Square[];
   selectedSquare?: Square | null;
@@ -61,7 +59,7 @@ export function createChessStateReducer<
   C extends ChessGameConfig = ChessGameConfig,
   S extends ChessState = ChessState,
   A extends Action = ChessAction,
->(config: C, actionHandler: ChessActionHandler<S, A>): ChessStateReducer<S, A> {
+>(_config: C, actionHandler: ChessActionHandler<S, A>): ChessStateReducer<S, A> {
   return (state, action) => {
     console.log("chessStateReducer()", action.type);
 
@@ -70,11 +68,7 @@ export function createChessStateReducer<
     // Derive data from the partial state returned by the action handler:
 
     const possibleMoves = chessEngine.moves({ verbose: true });
-    const pieces = gamePiecesFromChessEngine(
-      chessEngine,
-      config.teams,
-      newPartialState.pieceIDBySquare,
-    );
+    const pieces = gamePiecesFromChessEngine(chessEngine, newPartialState.pieceIDBySquare);
     const squaresWithPiecesThatCanMove = squaresWithPiecesThatCanMoveFromChessEngine(possibleMoves);
     const availableTargets = availableTargetsFromChessEngine(
       possibleMoves,
@@ -99,7 +93,6 @@ export function createChessStateReducer<
 
 export function gamePiecesFromChessEngine(
   chessEngine: ChessEngine,
-  teams: ChessTeams,
   pieceIDBySquare: PieceIDBySquare,
 ): GamePiece[] {
   return (
@@ -110,24 +103,20 @@ export function gamePiecesFromChessEngine(
         if (boardItem === null) {
           return null;
         }
-        const { square, type, color } = boardItem;
+        const { square } = boardItem;
         const pieceID = pieceIDBySquare[square];
         if (!pieceID) {
           throw new Error(`No piece ID found for square ${square}`);
         }
-        const teamMember = teamMemberFromPieceID(teams, pieceID);
-        const pieceState = pieceStateFromPieceID(pieceID, teamMember?.promotion);
 
         return {
           square,
-          state: pieceState,
+          pieceID,
         };
       })
       .filter((pieceOrNull) => pieceOrNull !== null)
       // Always render the pieces in the same order:
-      .sort((a, b) =>
-        pieceIDFromPieceIDOrState(a.state).localeCompare(pieceIDFromPieceIDOrState(b.state)),
-      )
+      .sort((a, b) => a?.pieceID.localeCompare(b?.pieceID))
   );
 }
 
@@ -144,5 +133,9 @@ export function availableTargetsFromChessEngine(
   if (!selectedSquare) {
     return null;
   }
-  return possibleMoves.filter((move) => move.from === selectedSquare).map((move) => move.to);
+  const possibleMoveTargetSquares = possibleMoves
+    .filter((move) => move.from === selectedSquare)
+    .map((move) => move.to);
+  // Let's de-duplicate these squares, and sort them so that the result is deterministic:
+  return Array.from(new Set(possibleMoveTargetSquares)).toSorted();
 }

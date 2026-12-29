@@ -8,7 +8,6 @@ import {
 import ChessBoardSquare from "./ChessBoardSquare.tsx";
 import { ChessStateContext } from "../../react-contexts/chess-state-context.tsx";
 import { ChessPiece } from "./ChessPiece.tsx";
-import { pieceIDFromPieceIDOrState } from "../../business-logic/chess/chess-utils.ts";
 import { AvailableTargets } from "./AvailableTargets.tsx";
 
 export const ChessBoard: FC = function () {
@@ -22,7 +21,7 @@ export const ChessBoard: FC = function () {
       </div>
       <div className="pieces-container">
         {pieces.map((piece) => {
-          const pieceID = pieceIDFromPieceIDOrState(piece.state);
+          const pieceID = piece.pieceID;
           return <ChessPiece key={pieceID} piece={piece} data-piece-id={pieceID} />;
         })}
       </div>

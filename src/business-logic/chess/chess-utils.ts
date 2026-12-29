@@ -9,10 +9,8 @@ import type {
   ChessRank,
   PieceID,
   ChessTeams,
-  PieceState,
   PieceOnBoard,
   TeamMember,
-  Promotion,
 } from "./chess-logic.ts";
 
 export function fileAndRankFromSquare(square: Square): [ChessFile, ChessRank] {
@@ -31,54 +29,26 @@ export function pieceNameFromPieceSymbol(pieceType: PieceSymbol): PieceName {
   return pieceTypeToName[pieceType];
 }
 
-// Starting from here some of the utility functions that
-// accept a PieceID also accept a PieceState (which is just the
-// concatenation of a PieceID and an optional promotion).
-// Their suffix should therefore be "PieceIDOrPieceState" but let's
-// keep their name short, and use "PieceID" only: their TS signature tells
-// us when they also accept a PieceState.
-
-export function teamMemberFromPieceID(
-  chessTeams: ChessTeams,
-  pieceID: PieceID | PieceState,
-): TeamMember | null {
+export function teamMemberFromPieceID(chessTeams: ChessTeams, pieceID: PieceID): TeamMember | null {
   const playerSide = playerSideFromPieceID(pieceID);
   return chessTeams[playerSide].find((teamMember) => teamMember.id === pieceID) ?? null;
 }
 
-export function pieceStateFromPieceID(pieceID: PieceID, promotion?: Promotion | null): PieceState {
-  return `${pieceID}:${promotion ?? ""}`;
-}
-
-export function playerSideFromPieceID(pieceID: PieceID | PieceState): PlayerSide {
+export function playerSideFromPieceID(pieceID: PieceID): PlayerSide {
   const firstLetter = pieceID.charAt(0);
   return firstLetter.toLowerCase() === firstLetter ? "b" : "w";
 }
 
-export function pieceRoleFromPieceID(pieceID: PieceID | PieceState): PieceRole {
-  pieceID = pieceIDFromPieceIDOrState(pieceID);
+export function pieceRoleFromPieceID(pieceID: PieceID): PieceRole {
   return pieceID.toLowerCase() as PieceRole;
 }
 
-export function pieceOnBoardPieceID(pieceID: PieceID | PieceState): PieceOnBoard {
+export function pieceOnBoardPieceID(pieceID: PieceID): PieceOnBoard {
   return pieceID.charAt(0) as PieceOnBoard;
 }
 
 export function pieceSymbolFromPieceRole(pieceRole: PieceRole): PieceSymbol {
   return pieceRole.charAt(0).toLowerCase() as PieceSymbol;
-}
-
-export function pieceIDFromPieceIDOrState(pieceState: PieceState | PieceID): PieceID {
-  // A PieceState is just PieceID + an optional promotion
-  if (isPieceState(pieceState)) {
-    //this is a PieceState
-    return pieceState.split(":")[0] as PieceID;
-  }
-  return pieceState as PieceID; // //this is already a PieceID
-}
-
-export function isPieceState(pieceState: PieceState | PieceID): pieceState is PieceState {
-  return pieceState.includes(":");
 }
 
 export function pieceShouldFaceLeft(

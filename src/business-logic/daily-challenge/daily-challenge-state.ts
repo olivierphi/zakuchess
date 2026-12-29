@@ -4,7 +4,8 @@ import type {
   ChessState,
   ChessStateDerivedFields,
 } from "../chess/chess-state.ts";
-import { Chess as ChessEngine, Move as ChessEngineMove } from "chess.js";
+import { Chess as ChessEngine } from "chess.js";
+import type { Promotion } from "../chess/chess-logic.ts";
 
 export type DailyChallengeChessState = ChessState & {};
 export type DailyChallengeChessAction = ChessAction & {};
@@ -23,12 +24,30 @@ export const dailyChallengeActionHandler: ChessActionHandler<
 
   switch (action.type) {
     case "move":
+      const move = chessEngine
+        .moves({ square: action.from, verbose: true })
+        .find((value) => value.to === action.to);
+      if (!move) {
+        console.warn(`Invalid move ${action.from}->${action.to}`);
+        return [state, chessEngine];
+      }
+      const isPromotion = move.isPromotion();
+      // In "daily challenge" mode we always promote to Queen:
+      const promotion: Promotion | null = isPromotion ? "q" : null;
+
       chessEngine.move({
         from: action.from,
         to: action.to,
+        promotion: promotion ?? undefined,
       });
-      pieceIDBySquare[action.to] = pieceIDBySquare[action.from];
+      // Keep our `pieceIDBySquare` up to date:
+      const movedPieceID = pieceIDBySquare[action.from]!;
+      pieceIDBySquare[action.to] = movedPieceID;
       delete pieceIDBySquare[action.from];
+
+      if (promotion) {
+        state.promotions[movedPieceID] = promotion;
+      }
 
       selectedSquare = undefined;
       break;

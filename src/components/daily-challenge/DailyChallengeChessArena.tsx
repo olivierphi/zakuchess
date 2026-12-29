@@ -22,7 +22,7 @@ const DAILY_CHALLENGE_DEFAULT_GAME_CONFIG: Omit<ChessGameConfig, "teams"> = {
 
 export const DailyChallengeChessArena: FC<DailyChallengeChessArenaProps> = ({ teams }) => {
   const gameConfig: ChessGameConfig = { ...DAILY_CHALLENGE_DEFAULT_GAME_CONFIG, teams };
-  const initialState = getDefaultChessState(gameConfig);
+  const initialState = getDefaultChessState();
   const chessStateReducer = createChessStateReducer(gameConfig, dailyChallengeActionHandler);
 
   return (
@@ -35,7 +35,7 @@ export const DailyChallengeChessArena: FC<DailyChallengeChessArenaProps> = ({ te
 };
 
 // TODO: get this from the database instead
-export function getDefaultChessState(gameConfig: ChessGameConfig): Readonly<ChessState> {
+export function getDefaultChessState(): Readonly<ChessState> {
   const defaultChessStateWithoutDerivedFields: Omit<
     ChessState,
     "pieces" | "squaresWithPiecesThatCanMove"
@@ -60,6 +60,7 @@ export function getDefaultChessState(gameConfig: ChessGameConfig): Readonly<Ches
       g1: "K",
       f1: "R1",
     },
+    promotions: {},
   };
 
   let defaultChessStateEngine = new ChessEngine(defaultChessStateWithoutDerivedFields.fen);
@@ -71,7 +72,6 @@ export function getDefaultChessState(gameConfig: ChessGameConfig): Readonly<Ches
     ...defaultChessStateWithoutDerivedFields,
     pieces: gamePiecesFromChessEngine(
       defaultChessStateEngine,
-      gameConfig.teams,
       defaultChessStateWithoutDerivedFields.pieceIDBySquare,
     ),
     squaresWithPiecesThatCanMove: squaresWithPiecesThatCanMoveFromChessEngine(
