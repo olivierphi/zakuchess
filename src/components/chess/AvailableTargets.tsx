@@ -1,12 +1,11 @@
-import { type FC, useContext } from "react";
-import {
-  ChessStateContext,
-  ChessStateDispatchContext,
-} from "../../react-contexts/chess-state-context.tsx";
+import { type FC } from "react";
+import { useDispatch, useGameState } from "../../react-contexts/chess-game-context.ts";
+import { MovePiece } from "../../business-logic/chess/chess-events.ts";
 
 export const AvailableTargets: FC = () => {
-  const { availableTargets, selectedSquare } = useContext(ChessStateContext)!;
-  const chessStateDispatch = useContext(ChessStateDispatchContext);
+  const selectedSquare = useGameState((state) => state.selectedSquare);
+  const availableTargets = useGameState((state) => state.availableTargets);
+  const dispatch = useDispatch();
 
   if (!availableTargets || availableTargets.length === 0) {
     return null;
@@ -22,7 +21,7 @@ export const AvailableTargets: FC = () => {
           data-square={square}
           data-can-move-here="1"
           onClick={() => {
-            chessStateDispatch({ type: "move", from: selectedSquare!, to: square });
+            dispatch(new MovePiece(selectedSquare!, square));
           }}
         >
           <div className="available-target-marker" />

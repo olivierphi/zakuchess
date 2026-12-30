@@ -1,4 +1,4 @@
-import { type FC, type JSX, memo, useContext } from "react";
+import { type FC, memo, type ReactNode } from "react";
 import {
   type BoardOrientation,
   FILE_NAMES,
@@ -6,13 +6,13 @@ import {
   type Square,
 } from "../../business-logic/chess/chess-logic.ts";
 import ChessBoardSquare from "./ChessBoardSquare.tsx";
-import { ChessStateContext } from "../../react-contexts/chess-state-context.tsx";
 import { ChessPiece } from "./ChessPiece.tsx";
 import { AvailableTargets } from "./AvailableTargets.tsx";
+import { useGameState } from "../../react-contexts/chess-game-context.ts";
 
 export const ChessBoard: FC = function () {
+  const pieces = useGameState((state) => state.pieces);
   const boardOrientation: BoardOrientation = "1-to-8"; //TODO
-  const { pieces } = useContext(ChessStateContext)!;
 
   return (
     <div className={`chess-board direction-${boardOrientation}`}>
@@ -41,7 +41,7 @@ const ChessBoardSquares = memo(function ({
   boardOrientation,
   forceSquareInfo,
 }: ChessBoardSquaresProps) {
-  const squares: JSX.Element[] = [];
+  const squares: ReactNode[] = [];
 
   for (const rank of RANK_NAMES) {
     for (const file of FILE_NAMES) {

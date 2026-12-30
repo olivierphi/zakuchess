@@ -1,25 +1,30 @@
-import { type FC, useContext } from "react";
+import { type FC } from "react";
 import { type GamePiece } from "../../business-logic/chess/chess-logic.ts";
-import {
-  ChessGameConfigContext,
-  ChessStateContext,
-  ChessStateDispatchContext,
-} from "../../react-contexts/chess-state-context.tsx";
 import {
   pieceRoleFromPieceID,
   pieceSymbolFromPieceRole,
   playerSideFromPieceID,
 } from "../../business-logic/chess/chess-utils.ts";
+import {
+  useDispatch,
+  useGameConfig,
+  useGameState,
+} from "../../react-contexts/chess-game-context.ts";
+import { SelectPiece } from "../../business-logic/chess/chess-events.ts";
 
 type ChessPieceProps = {
   piece: GamePiece;
 };
 
 export const ChessPiece: FC<ChessPieceProps> = ({ piece }) => {
-  const { selectedSquare, squaresWithPiecesThatCanMove, availableTargets, promotions } =
-    useContext(ChessStateContext)!;
-  const chessStateDispatch = useContext(ChessStateDispatchContext);
-  const { boardId, factions, teams } = useContext(ChessGameConfigContext)!;
+  const { boardId, factions, teams } = useGameConfig();
+
+  const selectedSquare = useGameState((state) => state.selectedSquare);
+  const squaresWithPiecesThatCanMove = useGameState((state) => state.squaresWithPiecesThatCanMove);
+  const availableTargets = useGameState((state) => state.availableTargets);
+  const promotions = useGameState((state) => state.promotions);
+
+  const dispatch = useDispatch();
 
   const square = piece.square;
   const pieceID = piece.pieceID;
@@ -61,15 +66,15 @@ export const ChessPiece: FC<ChessPieceProps> = ({ piece }) => {
 
   const tagId = `piece-${boardId}-${playerSide}-${pieceID}`;
 
-  // Ideally we would return either a `<button>` *or* or `<div>` depending on whether or not
-  // the piece can move, but the movement CSS transition won't be plated if we swap the type of
+  // Ideally we would return either a `<button>` *or* or `<div>` depending on whether
+  // the piece can move, but the movement CSS transition won't be played if we swap the type of
   // the tag between 2 renderings :-/
   return (
     <button
       id={tagId}
       className="chess-piece"
       data-square={square}
-      onClick={canMove ? () => chessStateDispatch({ type: "select", square }) : undefined}
+      onClick={canMove ? () => dispatch(new SelectPiece(square)) : undefined}
       disabled={isDisabled ? true : undefined}
       data-selected={selectedSquare === square ? "1" : undefined}
       data-potential-target={isPotentialTarget ? "1" : undefined}

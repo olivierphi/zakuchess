@@ -3,13 +3,13 @@ import { Chess as ChessEngine } from "chess.js";
 import {
   type ChessGameConfig,
   type ChessState,
-  createChessStateReducer,
+  type ChessStateWithoutDerivedFields,
   gamePiecesFromChessEngine,
   squaresWithPiecesThatCanMoveFromChessEngine,
 } from "../../business-logic/chess/chess-state.ts";
 import { BaseChessArena } from "../chess/BaseChessArena.tsx";
 import type { ChessTeams } from "../../business-logic/chess/chess-logic.ts";
-import { dailyChallengeActionHandler } from "../../business-logic/daily-challenge/daily-challenge-state.ts";
+import { createDailyChallengeGame } from "../../business-logic/daily-challenge/daily-challenge-logic.ts";
 
 type DailyChallengeChessArenaProps = {
   teams: ChessTeams;
@@ -23,23 +23,19 @@ const DAILY_CHALLENGE_DEFAULT_GAME_CONFIG: Omit<ChessGameConfig, "teams"> = {
 export const DailyChallengeChessArena: FC<DailyChallengeChessArenaProps> = ({ teams }) => {
   const gameConfig: ChessGameConfig = { ...DAILY_CHALLENGE_DEFAULT_GAME_CONFIG, teams };
   const initialState = getDefaultChessState();
-  const chessStateReducer = createChessStateReducer(gameConfig, dailyChallengeActionHandler);
 
   return (
     <BaseChessArena
+      gameInitialiser={createDailyChallengeGame}
       gameConfig={gameConfig}
-      initialState={initialState}
-      chessStateReducer={chessStateReducer}
+      gameInitialState={initialState}
     ></BaseChessArena>
   );
 };
 
 // TODO: get this from the database instead
 export function getDefaultChessState(): Readonly<ChessState> {
-  const defaultChessStateWithoutDerivedFields: Omit<
-    ChessState,
-    "pieces" | "squaresWithPiecesThatCanMove"
-  > = {
+  const defaultChessStateWithoutDerivedFields: ChessStateWithoutDerivedFields = {
     fen: "6k1/7p/1Q2P2p/4P3/qb2Nr2/1n3N1P/5PP1/5RK1 w - - 3 27",
     pieceIDBySquare: {
       g8: "k",

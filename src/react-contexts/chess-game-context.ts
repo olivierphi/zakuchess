@@ -1,0 +1,70 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useSyncExternalStore,
+} from "react";
+import type { ChessGameConfig, ChessState } from "../business-logic/chess/chess-state.ts";
+import { EventBase, type EventBus, type EventType, type EventListener } from "../event-bus.ts";
+import type { Store } from "../store.ts";
+
+export type GameContextValue = {
+  bus: EventBus;
+  store: Store<ChessState>;
+};
+
+export const GameContext = createContext<GameContextValue | null>(null);
+export const ChessGameConfigContext = createContext<ChessGameConfig | null>(null);
+
+export function useGameConfig(): ChessGameConfig {
+  const config = useContext(ChessGameConfigContext);
+  if (!config) {
+    throw new Error("useGameConfig() must be used within a ChessGameConfigContext provider");
+  }
+  return config;
+}
+
+export function useGame(): GameContextValue {
+  const game = useContext(GameContext);
+  if (!game) {
+    throw new Error("useGame() must be used within a GameContext provider");
+  }
+  return game;
+}
+
+export function useGameState<T>(reducer: (state: Readonly<ChessState>) => T): T {
+  const { store } = useGame();
+
+  return useSyncExternalStore(
+    store.subscribe,
+    () => reducer(store.getState()),
+    () => reducer(store.getState()),
+  );
+}
+
+export function useDispatch() {
+  const { bus } = useGame();
+  return useCallback((e: EventBase) => bus.dispatch(e), [bus]);
+}
+
+export type RemoveListener = () => void;
+
+export function useListen<E extends EventBase>(type: EventType<E>, listener: EventListener<E>) {
+  const { bus } = useGame();
+  const onEvent = useEffectEvent(listener);
+  const listenerRemovalRef = useRef<RemoveListener>(function noop() {});
+
+  useEffect(() => {
+    const handler = (e: E) => onEvent(e);
+    bus.addListener(type, handler);
+    listenerRemovalRef.current = () => {
+      bus.removeListener(type, handler);
+    };
+    return () => listenerRemovalRef.current();
+  }, [bus, type]);
+
+  return useCallback(() => listenerRemovalRef.current(), []);
+}

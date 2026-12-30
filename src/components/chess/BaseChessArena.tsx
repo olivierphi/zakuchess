@@ -1,30 +1,40 @@
-import type { FC } from "react";
+import { type FC, type ReactNode, useState } from "react";
 import { ChessBoard } from "./ChessBoard.tsx";
-import { ChessStateProvider } from "../../react-contexts/chess-state-context.tsx";
-import type {
-  ChessGameConfig,
-  ChessState,
-  ChessStateReducer,
-} from "../../business-logic/chess/chess-state.ts";
+import type { ChessGameConfig, ChessState } from "../../business-logic/chess/chess-state.ts";
+import {
+  ChessGameConfigContext,
+  GameContext,
+  type GameContextValue,
+} from "../../react-contexts/chess-game-context.ts";
+
+export type GameInitialiser = (
+  gameConfig: ChessGameConfig,
+  gameInitialState: ChessState,
+) => GameContextValue;
 
 type BaseChessArenaProps = {
+  children?: ReactNode;
+  gameInitialiser: GameInitialiser;
   gameConfig: ChessGameConfig;
-  initialState: Readonly<ChessState>;
-  chessStateReducer: ChessStateReducer;
+  gameInitialState: ChessState;
 };
 
 export const BaseChessArena: FC<BaseChessArenaProps> = ({
+  children,
+  gameInitialiser,
   gameConfig,
-  initialState,
-  chessStateReducer,
-}) => (
-  <ChessStateProvider
-    gameConfig={gameConfig}
-    initialState={initialState}
-    chessStateReducer={chessStateReducer}
-  >
-    <div className="chess-arena">
-      <ChessBoard />
-    </div>
-  </ChessStateProvider>
-);
+  gameInitialState,
+}) => {
+  const [game] = useState(gameInitialiser.bind(null, gameConfig, gameInitialState));
+
+  return (
+    <ChessGameConfigContext value={gameConfig}>
+      <GameContext value={game}>
+        <div className="chess-arena">
+          {children}
+          <ChessBoard />
+        </div>
+      </GameContext>
+    </ChessGameConfigContext>
+  );
+};
