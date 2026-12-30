@@ -1,14 +1,7 @@
-// We use Vite special import directive such as "?url" here because we refer to
-// the raw URL in our StockFish imports (downloaded from a CDN, rather than being managed by us) :
-import stockfishBootBridgeUrl from "./stockfish-boot.worker.js?url&no-inline";
-import wasmLoaderUrl from "../../assets/external/js/bot/stockfish.wasm.js?url";
-import wasmUrl from "../../assets/external/js/bot/stockfish.wasm?url";
-// Only used if WebAssembly is not supported:
-import asmUrl from "../../assets/external/js/bot/stockfish.js?url";
 import type { Square } from "../chess/chess-logic.ts";
 
 /**
- * @link https://github.com/official-stockfish/Stockfish/wiki/UCI-&-Commands
+ * @link https://github.com/official-stockfish/Stockfish/wiki/UCI-Protocol-and-Stockfish-Commands
  */
 
 const BEST_MOVE_UCI_ANSWER_PATTERN = /^bestmove ([a-h][1-8])([a-h][1-8])/;
@@ -16,7 +9,7 @@ const SCORE_UCI_ANSWER_PATTERN = / score (cp|mate) (-?\d+)/;
 
 const wasmSupported =
   typeof WebAssembly === "object" &&
-  WebAssembly.validate(Uint8Array.of(0x0, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00));
+  WebAssembly.validate?.(Uint8Array.of(0x0, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00));
 let botChessEngineWorker: Worker | null = null;
 
 type WorkerEvent = Event & { data: string };
@@ -25,11 +18,16 @@ export async function getChessEngineWorker(): Promise<Worker> {
   if (botChessEngineWorker) {
     return botChessEngineWorker;
   }
+
+  const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, "");
+  const stockfishAssetsBase = `${baseUrl}/external/js/bot/stockfish-10.0.2`;
+
   const engineWorker = new Worker(
+    // No need for cache busting for these URLs, as Stockfish is a static asset
+    // and we insert the specific version we're using into the URL.
     wasmSupported
-      ? // See "stockfish-boot.worker.js" to check how this is used:
-        `${stockfishBootBridgeUrl}#${[wasmUrl, wasmLoaderUrl].map(encodeURIComponent).join(",")}`
-      : asmUrl,
+      ? `${stockfishAssetsBase}/stockfish.wasm.js`
+      : `${stockfishAssetsBase}/stockfish.js`,
   );
 
   return new Promise((resolve, _reject) => {
