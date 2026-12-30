@@ -1,3 +1,6 @@
+// We use Vite special import directive such as "?url" here because we refer to
+// the raw URL in our StockFish imports (downloaded from a CDN, rather than being managed by us) :
+import stockfishBootBridgeUrl from "./stockfish-boot.worker.js?url&no-inline";
 import wasmLoaderUrl from "../../assets/external/js/bot/stockfish.wasm.js?url";
 import wasmUrl from "../../assets/external/js/bot/stockfish.wasm?url";
 // Only used if WebAssembly is not supported:
@@ -23,7 +26,10 @@ export async function getChessEngineWorker(): Promise<Worker> {
     return botChessEngineWorker;
   }
   const engineWorker = new Worker(
-    wasmSupported ? `${wasmLoaderUrl}#${encodeURIComponent(wasmUrl)}` : asmUrl,
+    wasmSupported
+      ? // See "stockfish-boot.worker.js" to check how this is used:
+        `${stockfishBootBridgeUrl}#${[wasmUrl, wasmLoaderUrl].map(encodeURIComponent).join(",")}`
+      : asmUrl,
   );
 
   return new Promise((resolve, _reject) => {

@@ -13,6 +13,7 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "@astrojs/node": "^11.2.3",
     "@astrojs/react": "^7.1.10",
     "@mojojs/path": "^5.0.0",
     "astro": "^7.5.2",
