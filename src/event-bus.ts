@@ -1,4 +1,8 @@
 export class EventBase {}
+export class CommandBase extends EventBase {
+  // An event that has the semantic of a command to be executed,
+  // rather than something that just happened.
+}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type EventType<E extends EventBase> = new (...args: any[]) => E;
@@ -64,7 +68,7 @@ export class EventBus {
 
   dispatch<E extends EventBase>(event: E): void {
     const eventClass = event.constructor as EventType<E>;
-    console.debug(`eventBus.dispatch()`, event);
+    console.debug(`eventBus.dispatch()`, event.constructor, event);
     if (!this.hasHandlerFor(eventClass)) {
       return;
     }

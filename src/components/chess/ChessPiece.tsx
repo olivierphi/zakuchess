@@ -11,6 +11,7 @@ import {
   useGameState,
 } from "../../react-contexts/chess-game-context.ts";
 import { SelectPiece } from "../../business-logic/chess/chess-events.ts";
+import { ChessCharacter } from "./ChessCharacter.tsx";
 
 type ChessPieceProps = {
   piece: GamePiece;
@@ -50,14 +51,7 @@ export const ChessPiece: FC<ChessPieceProps> = ({ piece }) => {
     />
   );
   const characterElement = (
-    <div
-      className="chess-character"
-      data-player-side={playerSide}
-      data-symbol={pieceSymbol}
-      data-faction={pieceFaction}
-      // Just a temporary test to check that we can find the right
-      // team member for each chess piece we display:
-    />
+    <ChessCharacter playerSide={playerSide} pieceSymbol={pieceSymbol} pieceFaction={pieceFaction} />
   );
 
   const canMove = squaresWithPiecesThatCanMove.includes(square);

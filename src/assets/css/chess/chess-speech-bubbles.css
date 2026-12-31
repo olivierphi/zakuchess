@@ -1,0 +1,109 @@
+.chess-board {
+  .speech-container {
+    pointer-events: none;
+
+    & > .speech-bubble-outer[data-square] {
+      position: absolute;
+      width: 12.5%; /* Matches the square footprint */
+      opacity: 0.9;
+      aspect-ratio: unset;
+
+      /* Default: Right side of the square (used when piece is on left half of board) */
+      /* N.B. `left`, `right`, `border-right` and `border-left` will be overridden by the direction classes */
+      & > .speech-bubble {
+        position: relative;
+        filter: drop-shadow(#fbbf24 0px 0px 2px);
+
+        & > .bubble-content {
+          /* Bubble content is text + character display + close buttons */
+          position: absolute;
+          top: -0.5rem;
+          left: calc(100% + 0.5%); /* 100% = 12.5cqw square width */
+          width: max-content;
+          min-width: 25cqw;
+          max-width: 40cqw;
+          padding: 0.5rem;
+          font-size: 0.8rem;
+          line-height: 1.25rem;
+          font-weight: 500;
+          border-radius: 0.35rem;
+          text-align: center;
+          background-color: var(--slate-900);
+          color: var(--amber-400);
+
+          & > .close-button {
+            position: absolute;
+            right: 0.5rem;
+            font-size: smaller;
+            pointer-events: auto;
+            cursor: pointer;
+            color: var(--slate-100);
+
+            &:hover {
+              color: var(--amber-400);
+            }
+          }
+
+          & > .text {
+            margin-top: 2rem; /* leave space for the close button */
+          }
+
+          .chess-character {
+            width: 6rem;
+            margin: 1rem auto;
+          }
+        }
+
+        & > .tail {
+          position: absolute;
+          width: 0;
+          height: 0;
+          bottom: -1.75rem;
+          left: calc(100% + 0.5% - 10px + 1px);
+          border-top: 10px solid transparent;
+          border-bottom: 10px solid transparent;
+          border-right: 10px solid var(--slate-900);
+        }
+      }
+    }
+  }
+
+  /* Flip to Left side when piece is on the right half of the board */
+  &.direction-1-to-8
+    .speech-bubble-outer:is(
+      [data-square$="5"],
+      [data-square$="6"],
+      [data-square$="7"],
+      [data-square$="8"]
+    ),
+  &.direction-8-to-1
+    .speech-bubble-outer:is(
+      [data-square$="1"],
+      [data-square$="2"],
+      [data-square$="3"],
+      [data-square$="4"]
+    ) {
+    & > .speech-bubble {
+      & > .bubble-content {
+        left: auto;
+        right: calc(100% + 0.5cqw);
+      }
+
+      & > .tail {
+        left: auto;
+        right: calc(100% + 0.5cqw - 10px + 1px);
+        border-right: none;
+        border-left: 10px solid var(--slate-900);
+      }
+    } /* end left side management */
+  }
+
+  /* Lift bubble upward when piece is on the bottom edge of the board */
+  &.direction-1-to-8 .speech-bubble-outer:is([data-square^="h"], [data-square^="g"]),
+  &.direction-8-to-1 .speech-bubble-outer:is([data-square^="a"], [data-square^="b"]) {
+    & > .speech-bubble .bubble-content {
+      top: unset;
+      bottom: -4.5rem; /* Grows upward from the *bottom* edge of the square */
+    }
+  } /* end bottom bubble management */
+}

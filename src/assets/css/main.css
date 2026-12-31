@@ -6,13 +6,14 @@
   --chess-square-light: #e4b55d;
   --chess-square-dark: #a57713;
 
-  /* Tailwind CSS colors */
+  /* Tailwind CSS v3 colors */
   --gray-950: #030712;
   --slate-100: #f1f5f9;
   --slate-500: #f8f1fc;
   --slate-800: #1e293b;
   --slate-900: #0f172a;
   --neutral-800: #262626;
+  --amber-400: #fbbf24;
 
   --breakpoint-md: 768px;
   --breakpoint-xl: 1280px;

@@ -18,6 +18,16 @@
     width: 100%;
     aspect-ratio: 1/1;
     margin: 0;
+
+    @supports (width: 1cqw) {
+      & {
+        /* 
+        `[data-square]` elements will be able to use container query units
+         relative to the size of the board: 
+        */
+        container-type: inline-size;
+      }
+    }
   }
 
   .squares-container {
@@ -155,114 +165,99 @@
     position: absolute;
     aspect-ratio: 1/1;
     width: 12.5%; /* 1/8 */
-    transform: translate(var(--file-offset), var(--rank-offset)) translateZ(0);
+    /* 
+    Legacy fallback, for browsers that don't support "Container query units":
+    uses standard percentages relative to the parent, without hardware acceleration.
+    */
+    left: calc(var(--x-step) * 12.5%);
+    top: calc(var(--y-step) * 12.5%);
+
+    @supports (width: 1cqw) {
+      & {
+        /* Overrides the "legacy fallback" above: */
+        left: 0;
+        top: 0;
+        transform: translate(
+            /*
+            By using container query units we let ourselves change the width 
+            of the positioned element *without impacting its position*; useful for 
+            speech bubbles for example; 1cqw/cwh = 1% of the board size.
+            */
+            calc(var(--x-step) * 12.5cqw),
+            calc(var(--y-step) * 12.5cqw)
+          )
+          translateZ(0);
+      }
+    }
+  }
+  /*
+  Files and ranks of each square.
+  This will be derived to `transform` translations (or `left` and `top` values for
+  browsers that don't support container queries) in the 
+ `&.direction-1-to-8` and `&.direction-8-to-1` selectors, which set the
+ `--x-step` and `--y-step` variables based on the `--rank` and `--file` variables..
+  */
+
+  /* Files (columns a-h) */
+  [data-square^="a"] {
+    --file: 0;
+  }
+  [data-square^="b"] {
+    --file: 1;
+  }
+  [data-square^="c"] {
+    --file: 2;
+  }
+  [data-square^="d"] {
+    --file: 3;
+  }
+  [data-square^="e"] {
+    --file: 4;
+  }
+  [data-square^="f"] {
+    --file: 5;
+  }
+  [data-square^="g"] {
+    --file: 6;
+  }
+  [data-square^="h"] {
+    --file: 7;
   }
 
-  &.direction-1-to-8 {
-    /* Ranks positioning */
-    [data-square^="a"] {
-      --rank-offset: 0;
-    }
-    [data-square^="b"] {
-      --rank-offset: 100%;
-    }
-    [data-square^="c"] {
-      --rank-offset: 200%;
-    }
-    [data-square^="d"] {
-      --rank-offset: 300%;
-    }
-    [data-square^="e"] {
-      --rank-offset: 400%;
-    }
-    [data-square^="f"] {
-      --rank-offset: 500%;
-    }
-    [data-square^="g"] {
-      --rank-offset: 600%;
-    }
-    [data-square^="h"] {
-      --rank-offset: 700%;
-    }
+  /* Ranks (rows 1-8) */
+  [data-square$="1"] {
+    --rank: 0;
+  }
+  [data-square$="2"] {
+    --rank: 1;
+  }
+  [data-square$="3"] {
+    --rank: 2;
+  }
+  [data-square$="4"] {
+    --rank: 3;
+  }
+  [data-square$="5"] {
+    --rank: 4;
+  }
+  [data-square$="6"] {
+    --rank: 5;
+  }
+  [data-square$="7"] {
+    --rank: 6;
+  }
+  [data-square$="8"] {
+    --rank: 7;
+  }
+  /* end `[data-square]` positioning */
 
-    /* Files positioning */
-    [data-square$="1"] {
-      --file-offset: 0;
-    }
-    [data-square$="2"] {
-      --file-offset: 100%;
-    }
-    [data-square$="3"] {
-      --file-offset: 200%;
-    }
-    [data-square$="4"] {
-      --file-offset: 300%;
-    }
-    [data-square$="5"] {
-      --file-offset: 400%;
-    }
-    [data-square$="6"] {
-      --file-offset: 500%;
-    }
-    [data-square$="7"] {
-      --file-offset: 600%;
-    }
-    [data-square$="8"] {
-      --file-offset: 700%;
-    }
-  } /* end .direction-1-to-8 */
+  &.direction-1-to-8 [data-square] {
+    --x-step: var(--rank); /* 1..8 -> Left -> Right */
+    --y-step: var(--file); /* a..h -> Top -> Bottom */
+  }
 
-  &.direction-8-to-1 {
-    /* Ranks positioning */
-    [data-square^="a"] {
-      --rank-offset: 700%;
-    }
-    [data-square^="b"] {
-      --rank-offset: 600%;
-    }
-    [data-square^="c"] {
-      --rank-offset: 500%;
-    }
-    [data-square^="d"] {
-      --rank-offset: 400%;
-    }
-    [data-square^="e"] {
-      --rank-offset: 300%;
-    }
-    [data-square^="f"] {
-      --rank-offset: 200%;
-    }
-    [data-square^="g"] {
-      --rank-offset: 100%;
-    }
-    [data-square^="h"] {
-      --rank-offset: 0;
-    }
-
-    /* Files positioning */
-    [data-square$="1"] {
-      --file-offset: 700%;
-    }
-    [data-square$="2"] {
-      --file-offset: 600%;
-    }
-    [data-square$="3"] {
-      --file-offset: 500%;
-    }
-    [data-square$="4"] {
-      --file-offset: 400%;
-    }
-    [data-square$="5"] {
-      --file-offset: 300%;
-    }
-    [data-square$="6"] {
-      --file-offset: 200%;
-    }
-    [data-square$="7"] {
-      --file-offset: 100%;
-    }
-    [data-square$="8"] {
-      --file-offset: 0;
-    }
-  } /* end .direction-8-to-1 */
+  &.direction-8-to-1 [data-square] {
+    --x-step: calc(7 - var(--rank)); /* 8..1 -> Left -> Right */
+    --y-step: calc(7 - var(--file)); /* a..h -> Bottom -> Top */
+  }
 } /* end .chess-board */

@@ -2,7 +2,7 @@
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
   // Make sure TypeScript doesn't try to analyse StockFish:
-  "exclude": ["dist", "src/assets/external/js/bot", "worktrees"],
+  "exclude": ["dist", "public/external/js/bot", "worktrees"],
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "react"

@@ -145,11 +145,6 @@
     z-index: 20;
     width: 90%;
     top: 0.25rem;
-    aspect-ratio: 1 / 1;
-
-    background-image: var(--character-asset);
-    background-size: cover;
-    background-repeat: no-repeat;
 
     .chess-board.direction-1-to-8 & {
       &[data-player-side="b"] {
@@ -161,47 +156,61 @@
         transform: scaleX(-1);
       }
     }
-
-    &[data-faction="humans"] {
-      &[data-symbol="p"] {
-        --character-asset: url("../../external/img/chess/units/humans/pawn.png");
-      }
-      &[data-symbol="n"] {
-        --character-asset: url("../../external/img/chess/units/humans/knight.png");
-      }
-      &[data-symbol="b"] {
-        --character-asset: url("../../external/img/chess/units/humans/bishop.png");
-      }
-      &[data-symbol="r"] {
-        --character-asset: url("../../external/img/chess/units/humans/rook.png");
-      }
-      &[data-symbol="q"] {
-        --character-asset: url("../../external/img/chess/units/humans/queen.png");
-      }
-      &[data-symbol="k"] {
-        --character-asset: url("../../external/img/chess/units/humans/king.png");
-      }
-    }
-
-    &[data-faction="undead"] {
-      &[data-symbol="p"] {
-        --character-asset: url("../../external/img/chess/units/undead/pawn.png");
-      }
-      &[data-symbol="n"] {
-        --character-asset: url("../../external/img/chess/units/undead/knight.png");
-      }
-      &[data-symbol="b"] {
-        --character-asset: url("../../external/img/chess/units/undead/bishop.png");
-      }
-      &[data-symbol="r"] {
-        --character-asset: url("../../external/img/chess/units/undead/rook.png");
-      }
-      &[data-symbol="q"] {
-        --character-asset: url("../../external/img/chess/units/undead/queen.png");
-      }
-      &[data-symbol="k"] {
-        --character-asset: url("../../external/img/chess/units/undead/king.png");
-      }
-    }
-  } /* end .chess-character */
+  }
 } /* end .chess-piece */
+
+.chess-character {
+  /* 
+  Chess characters can be used to represent characters 
+  outside of a chess piece, which is why their
+  purely graphical representation hs its own top-level rules.
+  */
+
+  aspect-ratio: 1 / 1;
+
+  background-image: var(--character-asset);
+  background-size: cover;
+  background-repeat: no-repeat;
+
+  &[data-faction="humans"] {
+    &[data-symbol="p"] {
+      --character-asset: url("../../external/img/chess/units/humans/pawn.png");
+    }
+    &[data-symbol="n"] {
+      --character-asset: url("../../external/img/chess/units/humans/knight.png");
+    }
+    &[data-symbol="b"] {
+      --character-asset: url("../../external/img/chess/units/humans/bishop.png");
+    }
+    &[data-symbol="r"] {
+      --character-asset: url("../../external/img/chess/units/humans/rook.png");
+    }
+    &[data-symbol="q"] {
+      --character-asset: url("../../external/img/chess/units/humans/queen.png");
+    }
+    &[data-symbol="k"] {
+      --character-asset: url("../../external/img/chess/units/humans/king.png");
+    }
+  }
+
+  &[data-faction="undead"] {
+    &[data-symbol="p"] {
+      --character-asset: url("../../external/img/chess/units/undead/pawn.png");
+    }
+    &[data-symbol="n"] {
+      --character-asset: url("../../external/img/chess/units/undead/knight.png");
+    }
+    &[data-symbol="b"] {
+      --character-asset: url("../../external/img/chess/units/undead/bishop.png");
+    }
+    &[data-symbol="r"] {
+      --character-asset: url("../../external/img/chess/units/undead/rook.png");
+    }
+    &[data-symbol="q"] {
+      --character-asset: url("../../external/img/chess/units/undead/queen.png");
+    }
+    &[data-symbol="k"] {
+      --character-asset: url("../../external/img/chess/units/undead/king.png");
+    }
+  }
+} /* end .chess-character */

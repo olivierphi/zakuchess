@@ -26,6 +26,17 @@ export type ChessState = {
   squaresWithPiecesThatCanMove: Square[];
   selectedSquare?: Square | null;
   availableTargets?: Square[] | null; //where the selected piece can move
+  speech?: {
+    // A character is saying something
+    /**
+     * ⚠️ The given `text` here is displayed using `dangerouslySetInnerHTML`,
+     * so we have to make sure that we never pass unsanitised user input here.
+     */
+    square: Square;
+    text: string;
+    characterToDisplay?: PieceID | null;
+    duration?: number | null; //duration in seconds
+  } | null;
 };
 
 export type ChessStateWithoutDerivedFields = Omit<

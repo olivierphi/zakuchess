@@ -9,6 +9,7 @@ import ChessBoardSquare from "./ChessBoardSquare.tsx";
 import { ChessPiece } from "./ChessPiece.tsx";
 import { AvailableTargets } from "./AvailableTargets.tsx";
 import { useGameState } from "../../react-contexts/chess-game-context.ts";
+import { SpeechBubble } from "./SpeechBubble.tsx";
 
 export const ChessBoard: FC = function () {
   const pieces = useGameState((state) => state.pieces);
@@ -27,6 +28,9 @@ export const ChessBoard: FC = function () {
       </div>
       <div className="available-targets-container">
         <AvailableTargets />
+      </div>
+      <div className="speech-container">
+        <SpeechBubble />
       </div>
     </div>
   );

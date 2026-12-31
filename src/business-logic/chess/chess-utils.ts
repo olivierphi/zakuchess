@@ -43,12 +43,16 @@ export function pieceRoleFromPieceID(pieceID: PieceID): PieceRole {
   return pieceID.toLowerCase() as PieceRole;
 }
 
+export function pieceSymbolFrommPieceID(pieceID: PieceID): PieceSymbol {
+  return pieceID.charAt(0).toLowerCase() as PieceSymbol;
+}
+
 export function pieceOnBoardPieceID(pieceID: PieceID): PieceOnBoard {
   return pieceID.charAt(0) as PieceOnBoard;
 }
 
 export function pieceSymbolFromPieceRole(pieceRole: PieceRole): PieceSymbol {
-  return pieceRole.charAt(0).toLowerCase() as PieceSymbol;
+  return pieceRole.charAt(0) as PieceSymbol;
 }
 
 export function pieceShouldFaceLeft(
