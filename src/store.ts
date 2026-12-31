@@ -28,3 +28,5 @@ export class Store<S> {
     this.#subscribers.forEach((subscriber) => subscriber());
   };
 }
+
+export type ReadOnlyStore<S> = Pick<Store<S>, "getState" | "subscribe">;

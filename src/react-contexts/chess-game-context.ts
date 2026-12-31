@@ -3,11 +3,16 @@ import { useCallback, useContext, useEffect, useRef } from "preact/hooks";
 import { useEffectEvent, useSyncExternalStore } from "preact/compat";
 import type { ChessGameConfig, ChessState } from "../business-logic/chess/chess-state.ts";
 import { EventBase, type EventBus, type EventType, type EventListener } from "../event-bus.ts";
-import type { Store } from "../store.ts";
+import type { ReadOnlyStore } from "../store.ts";
 
 export type GameContextValue = {
   bus: EventBus;
-  store: Store<ChessState>;
+  // N.B. What we have here is actually the real mutable store,
+  // we just ask TypeScript to make sure that our React components
+  // never update the store directly.
+  // Only the game logic, via events & commands dispatch
+  // on the event bus, should be able to update the store.
+  store: ReadOnlyStore<ChessState>;
 };
 
 export const GameContext = createContext<GameContextValue | null>(null);
@@ -29,13 +34,13 @@ export function useGame(): GameContextValue {
   return game;
 }
 
-export function useGameState<T>(reducer: (state: Readonly<ChessState>) => T): T {
+export function useGameState<T>(selector: (state: Readonly<ChessState>) => T): T {
   const { store } = useGame();
 
   return useSyncExternalStore(
     store.subscribe,
-    () => reducer(store.getState()),
-    () => reducer(store.getState()),
+    () => selector(store.getState()),
+    () => selector(store.getState()),
   );
 }
 
