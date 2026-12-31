@@ -5,6 +5,6 @@
   "exclude": ["dist", "public/external/js/bot", "worktrees"],
   "compilerOptions": {
     "jsx": "react-jsx",
-    "jsxImportSource": "react"
+    "jsxImportSource": "preact"
   }
 }

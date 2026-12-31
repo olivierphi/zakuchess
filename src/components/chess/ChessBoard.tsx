@@ -1,4 +1,5 @@
-import { type FC, memo, type ReactNode } from "react";
+import { type FunctionComponent as FC, type ComponentChild as ReactNode } from "preact";
+import { memo } from "preact/compat";
 import {
   type BoardOrientation,
   FILE_NAMES,

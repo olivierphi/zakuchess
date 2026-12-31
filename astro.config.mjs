@@ -1,6 +1,6 @@
 // @ts-check
 import { defineConfig, fontProviders } from "astro/config";
-import react from "@astrojs/react";
+import preact from "@astrojs/preact";
 import node from "@astrojs/node";
 
 // https://astro.build/config
@@ -11,7 +11,7 @@ export default defineConfig({
     mode: "standalone",
   }),
 
-  integrations: [react()],
+  integrations: [preact({ compat: true })],
 
   devToolbar: {
     enabled: false,

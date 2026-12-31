@@ -1,4 +1,4 @@
-import type { FC, ReactNode } from "react";
+import type { FunctionalComponent as FC, ComponentChild as ReactNode } from "preact";
 import {
   useDispatch,
   useGameConfig,

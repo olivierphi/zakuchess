@@ -1,4 +1,6 @@
-import { useMemo, memo, type FC } from "react";
+import { type FunctionalComponent as FC } from "preact";
+import { useMemo } from "preact/hooks";
+import { memo } from "preact/compat";
 import { type BoardOrientation, type Square } from "../../business-logic/chess/chess-logic.ts";
 import { fileAndRankFromSquare } from "../../business-logic/chess/chess-utils.ts";
 

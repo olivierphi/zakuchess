@@ -1,4 +1,4 @@
-import type { FC } from "react";
+import type { FunctionalComponent as FC } from "preact";
 import { type ChessGameConfig } from "../../business-logic/chess/chess-state.ts";
 import { BaseChessArena } from "../chess/BaseChessArena.tsx";
 import type { ChessTeams } from "../../business-logic/chess/chess-logic.ts";

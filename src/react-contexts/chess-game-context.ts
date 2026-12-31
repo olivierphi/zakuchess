@@ -1,12 +1,6 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useSyncExternalStore,
-} from "react";
+import { createContext } from "preact";
+import { useCallback, useContext, useEffect, useRef } from "preact/hooks";
+import { useEffectEvent, useSyncExternalStore } from "preact/compat";
 import type { ChessGameConfig, ChessState } from "../business-logic/chess/chess-state.ts";
 import { EventBase, type EventBus, type EventType, type EventListener } from "../event-bus.ts";
 import type { Store } from "../store.ts";

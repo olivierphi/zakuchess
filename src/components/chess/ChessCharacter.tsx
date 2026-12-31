@@ -1,4 +1,5 @@
-import { type FC, memo } from "react";
+import { type FunctionalComponent as FC } from "preact";
+import { memo } from "preact/compat";
 import type { PlayerSide, PieceSymbol, Faction } from "../../business-logic/chess/chess-logic.ts";
 
 type ChessCharacterProps = {

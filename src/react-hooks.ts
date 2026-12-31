@@ -1,4 +1,5 @@
-import { useEffect, useEffectEvent } from "react";
+import { useEffect } from "preact/hooks";
+import { useEffectEvent } from "preact/compat";
 
 export function useOnWindowClick(onWindowClick: (event: MouseEvent) => void) {
   const handleClick = useEffectEvent((event: MouseEvent) => {

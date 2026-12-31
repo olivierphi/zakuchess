@@ -1,4 +1,4 @@
-import { type FC } from "react";
+import { type FunctionComponent as FC } from "preact";
 import { useDispatch, useGameState } from "../../react-contexts/chess-game-context.ts";
 import { MovePiece } from "../../business-logic/chess/chess-events.ts";
 

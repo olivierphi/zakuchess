@@ -1,4 +1,5 @@
-import { type FC, type ReactNode, useState } from "react";
+import { type FunctionComponent as FC, type ComponentChild as ReactNode } from "preact";
+import { useState } from "preact/hooks";
 import { ChessBoard } from "./ChessBoard.tsx";
 import type { ChessGameConfig, ChessState } from "../../business-logic/chess/chess-state.ts";
 import {
