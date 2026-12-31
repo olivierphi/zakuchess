@@ -13,6 +13,24 @@ import type {
   TeamMember,
 } from "./chess-logic.ts";
 
+type MoveString = `${Square}${Square}`;
+type CastlingPossibleTo = "g1" | "c1" | "g8" | "c8";
+const CASTLING_KING_MOVES: MoveString[] = [
+  // (king's previous square, king's new square) tuples:
+  "e1g1",
+  "e1c1",
+  "e8g8",
+  "e8c8",
+];
+
+const CASTLING_ROOK_MOVE: Record<CastlingPossibleTo, [Square, Square]> = {
+  // {king new square -> (rook previous square, rook new square)} dict:
+  g1: ["h1", "f1"],
+  c1: ["a1", "d1"],
+  g8: ["h8", "f8"],
+  c8: ["a8", "d8"],
+};
+
 export function fileAndRankFromSquare(square: Square): [ChessFile, ChessRank] {
   return [square[0] as ChessFile, square[1] as ChessRank];
 }
@@ -64,4 +82,13 @@ export function pieceShouldFaceLeft(
   } else {
     return playerSide === "w";
   }
+}
+
+export function getRookPositionAfterCastling(kingMove: [Square, Square]): [Square, Square] {
+  const [from, to] = kingMove;
+  const moveString: MoveString = `${from}${to}`;
+  if (!CASTLING_KING_MOVES.includes(moveString)) {
+    throw new Error(`Invalid castling move '${moveString}'`);
+  }
+  return CASTLING_ROOK_MOVE[to as CastlingPossibleTo];
 }

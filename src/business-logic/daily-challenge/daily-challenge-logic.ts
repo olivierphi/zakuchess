@@ -3,13 +3,7 @@ import { sprintf } from "sprintf-js";
 
 import { EventBase, EventBus, type EventType } from "../../event-bus.ts";
 import { Store } from "../../store.ts";
-import {
-  availableTargetsFromChessEngine,
-  type ChessGameConfig,
-  type ChessState,
-  gamePiecesFromChessEngine,
-  squaresWithPiecesThatCanMoveFromChessEngine,
-} from "../chess/chess-state.ts";
+import { type ChessGameConfig, type ChessState } from "../chess/chess-state.ts";
 import type { GameInitialiser } from "../../components/chess/BaseChessArena.tsx";
 import type { GameContextValue } from "../../react-contexts/chess-game-context.ts";
 import { MovePiece, SelectPiece, SetSpeechBubble } from "../chess/chess-events.ts";
@@ -21,7 +15,12 @@ import type {
   Square,
 } from "../chess/chess-logic.ts";
 import { PlayBotMove } from "./daily-challenge-chess-events.ts";
-import { playerSideFromPieceID } from "../chess/chess-utils.ts";
+import { getRookPositionAfterCastling, playerSideFromPieceID } from "../chess/chess-utils.ts";
+import {
+  availableTargetsFromChessEngine,
+  gamePiecesFromChessEngine,
+  squaresWithPiecesThatCanMoveFromChessEngine,
+} from "../chess/chess-state-utils.ts";
 
 const PLAYER_PLAYER_SIDE: PlayerSide = "w";
 const BOT_PLAYER_SIDE: PlayerSide = "b";
@@ -80,15 +79,32 @@ function onSelectPiece({ store }: BehaviourContext, { square }: SelectPiece) {
   const possibleMoves = chessEngine.moves({ verbose: true });
   const availableTargets = availableTargetsFromChessEngine(possibleMoves, square);
 
+  // TMP TO REMOVE
+  let speech: ChessState["speech"] = null;
+  console.log(`chessEngine.moveNumber()=${chessEngine.moveNumber()}`);
+  if (chessEngine.moveNumber() === 27) {
+    speech = {
+      square: Math.random() > 0.5 ? "h3" : "g2",
+      text: `Come on folks, we can do this!<br><br>According to the scouts we could win today's battle in <b>8 turns</b>.`,
+      characterToDisplay: "N1",
+    };
+  }
+
   // State update:
   store.update((state) => ({
     ...state,
     selectedSquare: square,
     availableTargets,
+    // TMP TO REMOVE:
+    speech,
   }));
 }
 
 function onMovePiece({ bus, store, gameConfig }: BehaviourContext, { from, to }: MovePiece) {
+  // TODO: part of this is common chess logic that would also be
+  //   used for "non-daily challenge" modes. It should probably by
+  //   extracted into a separate function at some point.
+
   const state = store.getState();
   const chessEngine = new ChessEngine(state.fen);
 
@@ -120,7 +136,15 @@ function onMovePiece({ bus, store, gameConfig }: BehaviourContext, { from, to }:
   const movedPieceID = pieceIDBySquare[from]!;
   pieceIDBySquare[to] = movedPieceID;
   delete pieceIDBySquare[from];
-  // TODO: handle castling and "en passant" here!
+
+  if (move.isQueensideCastle() || move.isKingsideCastle()) {
+    const [rookFrom, rookTo] = getRookPositionAfterCastling([from, to]);
+    const movedRookPieceID = pieceIDBySquare[rookFrom]!;
+    pieceIDBySquare[rookTo] = movedRookPieceID;
+    delete pieceIDBySquare[rookFrom];
+  } else if (move.isEnPassant()) {
+    // TODO: delete the captured pawn, which isn't in the "to" square
+  }
 
   // Update pieces position, as well as the data telling us which ones can move, accordingly:
   const pieces = gamePiecesFromChessEngine(chessEngine, pieceIDBySquare);
@@ -174,6 +198,12 @@ async function onPlayBotMove({ bus, store }: BehaviourContext, _event: PlayBotMo
 }
 
 function onSetSpeechBubble({ store }: BehaviourContext, { speech }: SetSpeechBubble) {
+  if (!speech && !store.getState().speech) {
+    // The speech is already null so this no-op
+    // --> let's avoid an unnecessary state update
+    return;
+  }
+
   // State update:
   store.update((state) => ({
     ...state,

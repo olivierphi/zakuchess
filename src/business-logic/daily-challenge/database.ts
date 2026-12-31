@@ -1,10 +1,5 @@
-import { Chess as ChessEngine } from "chess.js";
-import {
-  type ChessState,
-  type ChessStateWithoutDerivedFields,
-  gamePiecesFromChessEngine,
-  squaresWithPiecesThatCanMoveFromChessEngine,
-} from "../chess/chess-state.ts";
+import { type ChessState, type ChessStateWithoutDerivedFields } from "../chess/chess-state.ts";
+import { getFullChessStateFromOneWithoutDerivedFields } from "../chess/chess-state-utils.ts";
 
 // TODO: get this from the database instead
 export function getDefaultChessState(): Readonly<ChessState> {
@@ -32,20 +27,5 @@ export function getDefaultChessState(): Readonly<ChessState> {
     promotions: {},
   };
 
-  let defaultChessStateEngine = new ChessEngine(defaultChessStateWithoutDerivedFields.fen);
-  let defaultChessStateEngineMoves = defaultChessStateEngine.moves({
-    verbose: true,
-  });
-
-  return {
-    ...defaultChessStateWithoutDerivedFields,
-    pieces: gamePiecesFromChessEngine(
-      defaultChessStateEngine,
-      defaultChessStateWithoutDerivedFields.pieceIDBySquare,
-    ),
-    squaresWithPiecesThatCanMove: squaresWithPiecesThatCanMoveFromChessEngine(
-      defaultChessStateEngineMoves,
-    ),
-    availableTargets: null,
-  };
+  return getFullChessStateFromOneWithoutDerivedFields(defaultChessStateWithoutDerivedFields);
 }

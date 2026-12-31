@@ -1,5 +1,5 @@
 {
-  "name": "zakuchess-astro-plus-hono-version",
+  "name": "zakuchess-astro-and-preact",
   "version": "0.0.1",
   "type": "module",
   "scripts": {
@@ -9,6 +9,7 @@
     "fmt:check": "oxfmt --disable-nested-config --check",
     "lint": "oxlint --disable-nested-config",
     "lint:fix": "oxlint --disable-nested-config --fix",
+    "test": "vitest",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
@@ -33,7 +34,8 @@
     "lint-staged": "^17.7.0",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.100.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "react": "npm:@preact/compat@latest",

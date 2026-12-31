@@ -7,6 +7,9 @@ dist/
 # dependencies
 node_modules/
 
+# Vitest reports and artifacts
+.vitest/
+
 # logs
 npm-debug.log*
 yarn-debug.log*
