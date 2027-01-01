@@ -15,7 +15,11 @@ import type {
   Square,
 } from "../chess/chess-logic.ts";
 import { PlayBotMove } from "./daily-challenge-chess-events.ts";
-import { getRookPositionAfterCastling, playerSideFromPieceID } from "../chess/chess-utils.ts";
+import {
+  getPawnCapturedByEnPassantPreviousSquare,
+  getRookPositionAfterCastling,
+  playerSideFromPieceID,
+} from "../chess/chess-utils.ts";
 import {
   availableTargetsFromChessEngine,
   gamePiecesFromChessEngine,
@@ -138,12 +142,17 @@ function onMovePiece({ bus, store, gameConfig }: BehaviourContext, { from, to }:
   delete pieceIDBySquare[from];
 
   if (move.isQueensideCastle() || move.isKingsideCastle()) {
+    // Special case for "en passant" captures: the rook
+    // moved too:
     const [rookFrom, rookTo] = getRookPositionAfterCastling([from, to]);
     const movedRookPieceID = pieceIDBySquare[rookFrom]!;
     pieceIDBySquare[rookTo] = movedRookPieceID;
     delete pieceIDBySquare[rookFrom];
   } else if (move.isEnPassant()) {
-    // TODO: delete the captured pawn, which isn't in the "to" square
+    // Special case for "en passant" captures: the captured pawn
+    // was *not* where the moved piece went:
+    const capturedPawnPreviousSquare = getPawnCapturedByEnPassantPreviousSquare(to);
+    delete pieceIDBySquare[capturedPawnPreviousSquare];
   }
 
   // Update pieces position, as well as the data telling us which ones can move, accordingly:

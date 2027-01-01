@@ -63,6 +63,24 @@ test("can castle", () => {
   expect(chessEngineAfterMove.getCastlingRights("w")).toStrictEqual({ k: false, q: false });
 });
 
+test("can capture en passant", () => {
+  const { gameConfig, gameInitialState } = getSimplestGameState();
+  const { bus, store } = createDailyChallengeGame(gameConfig, gameInitialState);
+
+  const stateBeforeMove = store.getState();
+  expect(stateBeforeMove.pieceIDBySquare["g4"]).toBe("p1");
+  expect(stateBeforeMove.pieceIDBySquare["h2"]).toBe("P3");
+
+  // P3 makes a 2 square advance...
+  bus.dispatch(new MovePiece("h2", "h4"));
+  // ...and p1 then captures it _en passant_!
+  bus.dispatch(new MovePiece("g4", "h3"));
+
+  const stateAfterMoves = store.getState();
+  expect(stateAfterMoves.pieceIDBySquare["g4"]).toBe(undefined);
+  expect(stateAfterMoves.pieceIDBySquare["h4"]).toBe(undefined);
+});
+
 const _DEFAULT_GAME_CONFIG: Omit<ChessGameConfig, "teams"> = {
   boardId: "test",
   factions: { w: "humans", b: "undead" },
@@ -97,8 +115,8 @@ function getSimplestGameState(): { gameConfig: ChessGameConfig; gameInitialState
       h7: "P1",
       a5: "q",
       g4: "p1",
-      d2: "p2",
-      h2: "p3",
+      d2: "P2",
+      h2: "P3",
       e1: "K",
       h1: "R1",
     },

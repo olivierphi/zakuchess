@@ -31,6 +31,14 @@ const CASTLING_ROOK_MOVE: Record<CastlingPossibleTo, [Square, Square]> = {
   c8: ["a8", "d8"],
 };
 
+const EN_PASSANT_CAPTURED_PIECES_RANK_CONVERSION: Partial<Record<ChessRank, ChessRank>> = {
+  // if a pawn was captured by en passant targeting a6, its position on the board
+  // before at the moment it's been captured was a5:
+  "6": "5",
+  // same for the other side of the board:
+  "3": "4",
+};
+
 export function fileAndRankFromSquare(square: Square): [ChessFile, ChessRank] {
   return [square[0] as ChessFile, square[1] as ChessRank];
 }
@@ -91,4 +99,13 @@ export function getRookPositionAfterCastling(kingMove: [Square, Square]): [Squar
     throw new Error(`Invalid castling move '${moveString}'`);
   }
   return CASTLING_ROOK_MOVE[to as CastlingPossibleTo];
+}
+
+export function getPawnCapturedByEnPassantPreviousSquare(to: Square): Square {
+  const [toSquareFile, toSquareRank] = fileAndRankFromSquare(to);
+  const pawnOriginalRank = EN_PASSANT_CAPTURED_PIECES_RANK_CONVERSION[toSquareRank];
+  if (pawnOriginalRank === undefined) {
+    throw new Error(`Invalid en passant move to '${to}'`);
+  }
+  return `${toSquareFile}${pawnOriginalRank}`;
 }

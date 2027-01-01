@@ -2,17 +2,15 @@
 
 export const FILE_NAMES = ["a", "b", "c", "d", "e", "f", "g", "h"] as const;
 export const RANK_NAMES = ["1", "2", "3", "4", "5", "6", "7", "8"] as const;
-export const SQUARES: Readonly<ChessSquare[]> = FILE_NAMES.map((file) => {
+export const SQUARES: Readonly<Square[]> = FILE_NAMES.map((file) => {
   return RANK_NAMES.map((rank) => {
-    return `${file}${rank}` as ChessSquare;
+    return `${file}${rank}` as Square;
   });
 }).flat();
 
-export type Square = (typeof SQUARES)[number];
-
 export type ChessFile = (typeof FILE_NAMES)[number];
 export type ChessRank = (typeof RANK_NAMES)[number];
-export type ChessSquare = `${ChessFile}${ChessRank}`;
+export type Square = `${ChessFile}${ChessRank}`;
 
 export type FEN = string;
 
@@ -66,9 +64,9 @@ export type GameFactions = Record<PlayerSide, Faction>;
 
 export type Faction = "humans" | "undead"; // more to come?
 
-export type GamePiece = { square: ChessSquare; pieceID: PieceID };
+export type GamePiece = { square: Square; pieceID: PieceID };
 
-export type PieceIDBySquare = Partial<Record<ChessSquare, PieceID>>;
+export type PieceIDBySquare = Partial<Record<Square, PieceID>>;
 
 export type UserPrefsGameSpeed = "NORMAL" | "FAST";
 export type UserPrefsBoardTexture = "ABSTRACT" | "PLAIN";
@@ -85,7 +83,7 @@ export type TeamMembersByIDBySide = Record<PlayerSide, Partial<Record<PieceRole,
 
 // Keys are the starting square of each moved piece, values are the ending square.
 // `null` is used when the piece on that Square was captured.
-export type ChessMoveChanges = Partial<Record<ChessSquare, ChessSquare | null>>;
+export type ChessMoveChanges = Partial<Record<Square, Square | null>>;
 
 export type GameOverDescription = {
   winner: PlayerSide | null;
